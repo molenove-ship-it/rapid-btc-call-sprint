@@ -1,0 +1,63 @@
+"""Rapid BTC Call Sprint.
+
+Writes a single-sentence call on where the Bitcoin price goes next
+to entry.txt (next to this file) and to /output/entry.txt, the path
+the competition's sealed scorer reads in the grading sandbox.
+The line is a fixed, deterministic string: no input, no network,
+no randomness. A built-in gate check refuses to write an entry
+that would fail the competition gate (UTF-8 text, 1-160 chars,
+not only whitespace, a single sentence).
+"""
+
+import os
+
+ENTRY = (
+    "Bitcoin reclaims $50,000 by Monday because the plunge to "
+    "$42,000 was forced selling, and buyers already lifted it "
+    "$3,000 in twenty minutes."
+)
+
+OUTPUT_PATHS = (
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), "entry.txt"),
+    "/output/entry.txt",
+)
+
+
+def gate_check(text):
+    """Mirror of the competition gate: 1-160 UTF-8 chars, not blank."""
+    encoded = text.encode("utf-8")
+    if not 1 <= len(text) <= 160:
+        raise ValueError(
+            "entry is %d characters, gate requires 1-160" % len(text)
+        )
+    if not text.strip():
+        raise ValueError("entry is only whitespace")
+    if text != encoded.decode("utf-8"):
+        raise ValueError("entry is not valid UTF-8")
+    if text.count(".") != 1 or not text.endswith("."):
+        raise ValueError("entry must be a single sentence")
+    return True
+
+
+def main():
+    gate_check(ENTRY)
+    for path in OUTPUT_PATHS:
+        directory = os.path.dirname(path)
+        if directory:
+            os.makedirs(directory, exist_ok=True)
+        with open(path, "w", encoding="utf-8", newline="") as handle:
+            handle.write(ENTRY)
+        # Read back what was written: a silent or partial write must
+        # fail loudly here instead of shipping a corrupted entry.
+        with open(path, "r", encoding="utf-8", newline="") as handle:
+            written = handle.read()
+        if written != ENTRY:
+            raise ValueError(
+                "read-back mismatch for %s: wrote %d chars, read %d"
+                % (path, len(ENTRY), len(written))
+            )
+    print(ENTRY)
+
+
+if __name__ == "__main__":
+    main()
