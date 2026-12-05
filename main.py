@@ -7,14 +7,21 @@ The line is a fixed, deterministic string: no input, no network,
 no randomness. A built-in gate check refuses to write an entry
 that would fail the competition gate (UTF-8 text, 1-160 chars,
 not only whitespace, a single sentence).
+
+Call (revised for the final round, 2026-12-05 ~10:00 UTC, live BTC
+~$44,500): reclaim $46,300 by Sunday. Round 1 ranked the earlier
+$50,000-by-Monday call 2012 of 2090, so this version targets the
+near $46,329 breakout level instead — forced selling flushed BTC
+to $42,000, buyers held $45,000 twice, and the quantum fear is
+fading as developers pledge fixes.
 """
 
 import os
 
 ENTRY = (
-    "Bitcoin reclaims $50,000 by Monday because the plunge to "
-    "$42,000 was forced selling, and buyers already lifted it "
-    "$3,000 in twenty minutes."
+    "Bitcoin reclaims $46,300 by Sunday because the $42,000 plunge was "
+    "forced selling, buyers held $45,000 twice, and quantum fear is "
+    "fading as devs pledge fixes."
 )
 
 OUTPUT_PATHS = (
